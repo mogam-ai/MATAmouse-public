@@ -1,0 +1,16 @@
+# Muscle Atrophy Transcriptome Atlas for mouse : MATAmouse
+
+A comprehensive single-cell RNA sequencing analysis of muscle atrophy across multiple experimental conditions and datasets.
+
+## Overview
+
+This project integrates and analyzes single-cell and single-nucleus RNA sequencing data from multiple publicly available datasets to create a comprehensive atlas of muscle atrophy. The analysis covers various muscle atrophy conditions including aging, denervation, and other muscle wasting scenarios.
+
+
+### Comprehensive Analysis Pipeline
+- Quality control and filtering
+- Batch effect correction using Harmony
+- Cell type-specific differential expression analysis
+- Integration of bulk and snRNA-seq data
+
+
