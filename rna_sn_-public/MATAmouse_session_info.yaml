@@ -1,0 +1,11 @@
+r_environment:
+  r_version: 4.2.3
+  platform: aarch64-apple-darwin20
+packages:
+  Seurat: 4.4.0
+  SeuratObject: 5.1.0
+  harmony: 1.2.3
+  zellkonverter: 1.8.0
+  scater: 1.26.1
+  org.Mm.eg.db: 3.16.0
+  AnnotationDbi: 1.60.2

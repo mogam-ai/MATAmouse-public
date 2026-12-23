@@ -1,0 +1,44 @@
+# MATAmouse — snRNA-seq analysis pipeline
+
+Single-nucleus RNA-seq processing pipeline for the Muscle Atrophy Transcriptome
+Atlas (MATAmouse). Scripts are numbered in execution order.
+
+## Pipeline
+
+| # | Script | Input | Output |
+|---|--------|-------|--------|
+| 01 | `cellranger_pipeline.sh` | FASTQ | Cell Ranger count matrices |
+| 02 | `cellbender.sh` / `act_cellbender.sh` | Cell Ranger raw h5 | CellBender ambient-corrected h5 |
+| 03 | `QC_doublet_pipeline.R` | CellBender h5 | QC-filtered + doublet-removed Seurat objects (`*_qc_filtered.rds`) |
+| 04 | `annotation_{dataset}.R` (×7) | `*_qc_filtered.rds` | Cluster → cell-type annotated objects (`*_annotated.rds`) |
+| 05 | `GSE147127_split.R` | `GSE147127_aging_annotated.rds` | Split into 24-month / 30-month objects |
+| 06 | `DEG_pipeline.R` | `*_annotated.rds` | Cell-type-specific DEG (MAST) → `atlas_DEG/*.csv` |
+| 07 | `make_GRCm38_gene_info.py` | Ensembl release 102 GTF + Entrez table (included) | GRCm38 gene table (`ginfo1_GRCm38_102.csv`) for ZN11090497 |
+| 08 | `ORA_pipeline.R` | `atlas_DEG/*.csv` + `*_annotated.rds` | Over-representation analysis → `atlas_ORA/*.csv` |
+| 09 | `DEG_ORA_to_shiny_format.R` | `atlas_DEG/*.csv`, `atlas_ORA/*.csv` | Shiny-formatted CSVs (`Data/GSE_DEG_DATA/*.csv`, `Data/*.csv`) |
+| 10 | `shiny_snRNA_app.R` | `Data/` | R Shiny snRNA-seq browser |
+| 11 | `shiny_integrated_app.R` | `Data/` | R Shiny integrated (bulk + snRNA) browser |
+
+## Datasets
+
+| Dataset | Model | Reference |
+|---------|-------|-----------|
+| E-MTAB-13874 | Aging | Kedlian et al. 2024 (PMID 38622407) |
+| GSE147127 | Aging (24mo / 30mo) | Petrany et al. 2021 (PMID 33311464) |
+| GSE183802 | Denervation | Lin et al. 2022 (PMID 35726356) |
+| GSE267913 | Denervation (GA / TA) | Ham et al. 2025 (PMID 40044687) |
+| GSE272085 | Cancer cachexia (LLC) | Zhang et al. 2024 (PMID 39116208) |
+| ZN11090497 | Cancer cachexia (KIC) | Agca et al. 2024 (PMID 39001644) |
+
+## Notes
+
+- `annotation_{dataset}.R` scripts are interactive: cluster resolution, low-quality
+  cluster removal, and cluster → cell-type mapping are set per dataset.
+- Cell-type labels are harmonised across datasets (Type I/IIA/IIB/IIX, MuSC, NMJ,
+  MTJ, Tenocyte, SMC, Pericyte, EC, LymphEC, FB, MAC, Adipocyte, etc.).
+- OB (GSE272085) and OC (GSE183802) populations were removed from the annotated objects
+  (step 9-1 in `annotation_GSE272085_cancer.R` / `annotation_GSE183802_denerve.R`); UMAP was re-computed.
+- ZN11090497 (aligned to GRCm38/mm10): ORA maps gene symbols to Entrez IDs with a GRCm38 (Ensembl release 102)
+  table built by `07.make_GRCm38_gene_info.py` (output: `ginfo1_GRCm38_102.csv`); the other datasets use the
+  GRCm39 table (`08.ORA_pipeline.R`).
+- Environment / package versions: see `MATAmouse_session_info.yaml`.
